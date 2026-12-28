@@ -1,6 +1,6 @@
 # THE WITCH MAZE
 
-A browser-playable survival horror game made with HTML Canvas and JavaScript. It uses the witch image supplied by the player and generates an original eerie laugh with Web Audio (no external audio file required).
+A browser-playable survival horror game made with HTML Canvas and JavaScript. It uses the witch image at `assets/witch.webp` and the laugh recording at `assets/witch-laugh.mp3`.
 
 ## Play locally
 1. Extract the ZIP.
@@ -24,7 +24,7 @@ A browser-playable survival horror game made with HTML Canvas and JavaScript. It
 ## Gameplay
 - Find the glowing green exit at the far end of the randomly generated maze.
 - The witch uses a grid pathfinder to hunt you.
-- Her laugh plays when she gets close.
+- Her laugh plays when she gets close; use **Test the Witch's Laugh** on the title screen to check audio.
 - If she catches you, you lose. Reach the exit to escape.
 - Click **Enter the Maze** to start; the game needs a click to enable browser audio.
 

@@ -31,6 +31,7 @@ button:hover{background:#9a202b}
 #mobile button:nth-child(4){grid-column:3;grid-row:2}
 @media (pointer:coarse){#mobile{display:grid}#hud{font-size:10px}}
 .small{font:12px Arial,sans-serif;color:#9c9187}
+.witch-preview{display:block;width:96px;height:106px;object-fit:contain;margin:4px auto 10px;filter:drop-shadow(0 0 14px #b00018)}
 </style>
 </head>
 <body>
@@ -45,10 +46,12 @@ button:hover{background:#9a202b}
 <div class="panel">
 <div class="small">A SHORT SURVIVAL HORROR GAME</div>
 <h1>THE WITCH<br>MAZE</h1>
+<img class="witch-preview" src="assets/witch.webp" alt="The witch waiting in the maze">
 <p>You wake in a maze with one way out. Somewhere in the corridors, she is looking for you. Find the EXIT before she finds you.</p>
 <p><b>WASD / ARROW KEYS</b> to move · <b>SHIFT</b> to sprint · Find the green exit.</p>
+<button id="soundBtn">TEST THE WITCH'S LAUGH</button>
 <button id="startBtn">ENTER THE MAZE</button>
-<p class="small">Headphones recommended. The witch's laugh is generated in-game.</p>
+<p class="small" id="soundStatus">Headphones recommended. Her laugh also plays when she gets close.</p>
 </div></div>
 <div class="overlay" id="end" style="display:none"><div class="panel"><h2 id="endTitle">SHE FOUND YOU</h2><p id="endText">The maze has claimed another victim.</p><button id="againBtn">TRY AGAIN</button></div></div>
 </div>
@@ -87,12 +90,17 @@ function wallAt(x,y){return !cellOpen(x,y);}
 function moveEntity(e,dx,dy){let nx=e.x+dx,ny=e.y+dy,r=.19;if(!wallAt(nx+Math.sign(dx)*r,e.y)&&!wallAt(nx,e.y+r)&&!wallAt(nx,e.y-r))e.x=nx;if(!wallAt(e.x,ny+Math.sign(dy)*r)&&!wallAt(e.x+r,ny)&&!wallAt(e.x-r,ny))e.y=ny;}
 function witchLaugh(){
  witchLaughSound.currentTime=0;
- witchLaughSound.play().catch(()=>{});
+ witchLaughSound.play().catch(()=>{document.getElementById('soundStatus').textContent='Audio could not be played. Check that assets/witch-laugh.mp3 is available.';showMessage('Audio could not be played.');});
+}
+function primeAudio(){
+ witchLaughSound.muted=true;witchLaughSound.currentTime=0;
+ witchLaughSound.play().then(()=>{witchLaughSound.pause();witchLaughSound.currentTime=0;witchLaughSound.muted=false;}).catch(()=>{witchLaughSound.muted=false;document.getElementById('soundStatus').textContent='Audio could not be played. Check that assets/witch-laugh.mp3 is available.';});
 }
 function showMessage(t){msg.textContent=t;msg.style.opacity=1;setTimeout(()=>msg.style.opacity=0,1400);}
 function finish(win){running=false;endLayer.style.display='flex';document.getElementById('endTitle').textContent=win?'YOU ESCAPED':'SHE FOUND YOU';document.getElementById('endText').textContent=win?'You made it out. But you can still hear her laughing behind you.':'Her footsteps stop. Then you hear that laugh right behind your ear.';if(!win){witchLaugh();scareFlash=1;}}
-function startGame(){makeMaze();startLayer.style.display='none';endLayer.style.display='none';running=true;last=performance.now();requestAnimationFrame(loop);}
+function startGame(){primeAudio();makeMaze();startLayer.style.display='none';endLayer.style.display='none';running=true;last=performance.now();requestAnimationFrame(loop);}
 document.getElementById('startBtn').onclick=startGame;document.getElementById('againBtn').onclick=startGame;
+document.getElementById('soundBtn').onclick=witchLaugh;
 window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('#mobile button').forEach(b=>{let k=b.dataset.key.toLowerCase();b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
