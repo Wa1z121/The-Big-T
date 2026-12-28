@@ -59,7 +59,8 @@ const wrap=document.getElementById('gameWrap');
 const startLayer=document.getElementById('start'),endLayer=document.getElementById('end');
 const msg=document.getElementById('message'),fear=document.getElementById('fear'),stepsEl=document.getElementById('steps');
 const witchImg=new Image();witchImg.src='assets/witch.webp';
-let W=0,H=0,cell=34,maze=[],cols=31,rows=25,player,witch,exit,keys={},running=false,steps=0,last=0,elapsed=0,lastLaugh=0,audioCtx=null,scareFlash=0;
+const witchLaughSound=new Audio('assets/witch-laugh.mp3');witchLaughSound.preload='auto';witchLaughSound.volume=.85;
+let W=0,H=0,cell=34,maze=[],cols=31,rows=25,player,witch,exit,keys={},running=false,steps=0,last=0,elapsed=0,lastLaugh=0,scareFlash=0;
 const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
 function resize(){const r=wrap.getBoundingClientRect();W=canvas.width=Math.floor(r.width*devicePixelRatio);H=canvas.height=Math.floor(r.height*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=r.width;H=r.height;}
 window.addEventListener('resize',resize);resize();
@@ -84,14 +85,13 @@ function bfs(sx,sy,tx,ty){
 }
 function wallAt(x,y){return !cellOpen(x,y);}
 function moveEntity(e,dx,dy){let nx=e.x+dx,ny=e.y+dy,r=.19;if(!wallAt(nx+Math.sign(dx)*r,e.y)&&!wallAt(nx,e.y+r)&&!wallAt(nx,e.y-r))e.x=nx;if(!wallAt(e.x,ny+Math.sign(dy)*r)&&!wallAt(e.x+r,ny)&&!wallAt(e.x-r,ny))e.y=ny;}
-function initAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}
 function witchLaugh(){
- if(!audioCtx)return;let t=audioCtx.currentTime;
- for(let i=0;i<5;i++){let start=t+i*.19,d=.12;let osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();osc.type='sawtooth';osc.frequency.setValueAtTime(310+Math.random()*110,start);osc.frequency.exponentialRampToValueAtTime(150+Math.random()*55,start+d);filter.type='lowpass';filter.frequency.value=900;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.13,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+d);osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(start);osc.stop(start+d+.02);}
+ witchLaughSound.currentTime=0;
+ witchLaughSound.play().catch(()=>{});
 }
 function showMessage(t){msg.textContent=t;msg.style.opacity=1;setTimeout(()=>msg.style.opacity=0,1400);}
 function finish(win){running=false;endLayer.style.display='flex';document.getElementById('endTitle').textContent=win?'YOU ESCAPED':'SHE FOUND YOU';document.getElementById('endText').textContent=win?'You made it out. But you can still hear her laughing behind you.':'Her footsteps stop. Then you hear that laugh right behind your ear.';if(!win){witchLaugh();scareFlash=1;}}
-function startGame(){initAudio();makeMaze();startLayer.style.display='none';endLayer.style.display='none';running=true;last=performance.now();requestAnimationFrame(loop);}
+function startGame(){makeMaze();startLayer.style.display='none';endLayer.style.display='none';running=true;last=performance.now();requestAnimationFrame(loop);}
 document.getElementById('startBtn').onclick=startGame;document.getElementById('againBtn').onclick=startGame;
 window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
